@@ -108,10 +108,12 @@
       <DependentUpon>AboutForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Class\ConnInfo.cs" />
+    <Compile Include="Class\ConnInfoWrapper.cs" />
     <Compile Include="Class\ItemInfo.cs" />
     <Compile Include="Class\LibDBC.cs" />
     <Compile Include="Class\LibMPQ.cs" />
     <Compile Include="Class\Util.cs" />
+    <Compile Include="Helpers\ComboBoxLoader.cs" />
     <Compile Include="Downloader.cs">
       <SubType>Form</SubType>
     </Compile>
