@@ -1,95 +1,91 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace WOWItemMaker
+namespace WOWItemMaker.Models
 {
-    public class ConnInfo
+    /// <summary>
+    /// Database connection information model
+    /// </summary>
+    public class ConnectionSettings
     {
-        private static string _HostName;
+        private string _hostName = "LocalHost";
+        private string _userName;
+        private string _passWord;
+        private string _dataBase;
+        private bool _stat;
+        private string _dbstruct;
+        private bool _saveConnInfo;
+        private bool _savePwd;
 
-        public static string HostName
+        public string HostName
         {
-            get 
+            get
             {
-                string host = ConnInfo._HostName;
-                int pos = _HostName.LastIndexOf(':');
-                if (pos > -1)
-                {
-                    host = host.Substring(0, pos);
-                }
-                return host; 
+                int pos = _hostName.LastIndexOf(':');
+                return pos > -1 ? _hostName.Substring(0, pos) : _hostName;
             }
-            set { ConnInfo._HostName = value; }
+            set => _hostName = value;
         }
 
-        public static uint Port
+        public string FullHostName => _hostName;
+
+        public uint Port
         {
-            get 
+            get
             {
                 uint port = 3306;
-                int pos = _HostName.LastIndexOf(':');
+                int pos = _hostName.LastIndexOf(':');
                 if (pos > -1)
                 {
                     try
                     {
-                        port = uint.Parse(_HostName.Substring(pos + 1));
+                        port = uint.Parse(_hostName.Substring(pos + 1));
                     }
                     catch { }
                 }
-                return port; 
+                return port;
             }
         }
-        private static string _UserName;
 
-        public static string UserName
+        public string UserName
         {
-            get { return ConnInfo._UserName; }
-            set { ConnInfo._UserName = value; }
-        }
-        private static string _PassWord;
-
-        public static string PassWord
-        {
-            get { return ConnInfo._PassWord; }
-            set { ConnInfo._PassWord = value; }
-        }
-        private static string _DataBase;
-
-        public static string DataBase
-        {
-            get { return ConnInfo._DataBase; }
-            set { ConnInfo._DataBase = value; }
-        }
-        private static bool _Stat;
-
-        public static bool Stat
-        {
-            get { return ConnInfo._Stat; }
-            set { ConnInfo._Stat = value; }
-        }
-        private static string _dbstruct;
-
-        public static string Dbstruct
-        {
-            get { return _dbstruct; }
-            set { _dbstruct = value; }
+            get => _userName;
+            set => _userName = value;
         }
 
-        private static bool _saveConnInfo;
-
-        public static bool SaveConnInfo
+        public string PassWord
         {
-            get { return _saveConnInfo; }
-            set { _saveConnInfo = value; }
+            get => _passWord;
+            set => _passWord = value;
         }
 
-        private static bool _savePwd;
-
-        public static bool SavePwd
+        public string DataBase
         {
-            get { return _savePwd; }
-            set { _savePwd = value; }
+            get => _dataBase;
+            set => _dataBase = value;
+        }
+
+        public bool IsConnected
+        {
+            get => _stat;
+            set => _stat = value;
+        }
+
+        public string DbStruct
+        {
+            get => _dbstruct;
+            set => _dbstruct = value;
+        }
+
+        public bool SaveConnectionInfo
+        {
+            get => _saveConnInfo;
+            set => _saveConnInfo = value;
+        }
+
+        public bool SavePassword
+        {
+            get => _savePwd;
+            set => _savePwd = value;
         }
     }
 }

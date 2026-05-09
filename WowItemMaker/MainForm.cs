@@ -12,6 +12,7 @@ using System.Text.RegularExpressions;
 using WOWItemMaker;
 using Microsoft.Win32;
 using System.Xml;
+using WOWItemMaker.Helpers;
 
 namespace WOWItemMaker
 {
@@ -87,495 +88,126 @@ namespace WOWItemMaker
             GetList();
             SetConn sc = new SetConn();
             sc.ShowDialog();
-            if (ConnInfo.Dbstruct == "3.0.X")
-            {
-                dmg_min3TextBox.Enabled = true;
-                dmg_max3TextBox.Enabled = true;
-                dmg_type3List.Enabled = true;
-                dmg_min4TextBox.Enabled = true;
-                dmg_max4TextBox.Enabled = true;
-                dmg_type4List.Enabled = true;
-                dmg_min5TextBox.Enabled = true;
-                dmg_max5TextBox.Enabled = true;
-                dmg_type5List.Enabled = true;
-                FactionTextBox.Enabled = false;
-                HolidayIDTextBox.Enabled = false;
-            }
-            else if (ConnInfo.Dbstruct == "3.1.X")
-            {
-                dmg_min3TextBox.Enabled = false;
-                dmg_max3TextBox.Enabled = false;
-                dmg_type3List.Enabled = false;
-                dmg_min4TextBox.Enabled = false;
-                dmg_max4TextBox.Enabled = false;
-                dmg_type4List.Enabled = false;
-                dmg_min5TextBox.Enabled = false;
-                dmg_max5TextBox.Enabled = false;
-                dmg_type5List.Enabled = false;
-                FactionTextBox.Enabled = false;
-                HolidayIDTextBox.Enabled = false;
-            }
-            else if (ConnInfo.Dbstruct == "3.2.X")
-            {
-                dmg_min3TextBox.Enabled = false;
-                dmg_max3TextBox.Enabled = false;
-                dmg_type3List.Enabled = false;
-                dmg_min4TextBox.Enabled = false;
-                dmg_max4TextBox.Enabled = false;
-                dmg_type4List.Enabled = false;
-                dmg_min5TextBox.Enabled = false;
-                dmg_max5TextBox.Enabled = false;
-                dmg_type5List.Enabled = false;
-                FactionTextBox.Enabled = true;
-                HolidayIDTextBox.Enabled = false;
-            }
-            else if (ConnInfo.Dbstruct == "3.3.X")
-            {
-                dmg_min3TextBox.Enabled = false;
-                dmg_max3TextBox.Enabled = false;
-                dmg_type3List.Enabled = false;
-                dmg_min4TextBox.Enabled = false;
-                dmg_max4TextBox.Enabled = false;
-                dmg_type4List.Enabled = false;
-                dmg_min5TextBox.Enabled = false;
-                dmg_max5TextBox.Enabled = false;
-                dmg_type5List.Enabled = false;
-                FactionTextBox.Enabled = true;
-                HolidayIDTextBox.Enabled = true;
-            }
+            ConfigureDbStructUI();
+            UpdateConnectionStatus();
+        }
+
+        /// <summary>
+        /// Configures UI elements based on database structure version
+        /// </summary>
+        private void ConfigureDbStructUI()
+        {
+            bool enableDmg345 = ConnInfo.Dbstruct == "3.0.X";
+            bool enableFaction = ConnInfo.Dbstruct is "3.2.X" or "3.3.X";
+            bool enableHolidayId = ConnInfo.Dbstruct == "3.3.X";
+
+            dmg_min3TextBox.Enabled = enableDmg345;
+            dmg_max3TextBox.Enabled = enableDmg345;
+            dmg_type3List.Enabled = enableDmg345;
+            dmg_min4TextBox.Enabled = enableDmg345;
+            dmg_max4TextBox.Enabled = enableDmg345;
+            dmg_type4List.Enabled = enableDmg345;
+            dmg_min5TextBox.Enabled = enableDmg345;
+            dmg_max5TextBox.Enabled = enableDmg345;
+            dmg_type5List.Enabled = enableDmg345;
+            FactionTextBox.Enabled = enableFaction;
+            HolidayIDTextBox.Enabled = enableHolidayId;
+        }
+
+        /// <summary>
+        /// Updates the connection status display
+        /// </summary>
+        private void UpdateConnectionStatus()
+        {
             if (ConnInfo.Stat)
             {
-                ConnStat.Text = ConnInfo.UserName + "@" + ConnInfo.HostName;
-                if (ConnInfo.DataBase != "")
-                {
-                    ConnStat.Text += " → " + ConnInfo.DataBase;
-                }
-                ConnStat.Text += "(" + ConnInfo.Dbstruct + ")";
+                var statusText = new StringBuilder(ConnInfo.UserName);
+                statusText.Append("@").Append(ConnInfo.HostName);
+                
+                if (!string.IsNullOrEmpty(ConnInfo.DataBase))
+                    statusText.Append(" → ").Append(ConnInfo.DataBase);
+                
+                statusText.Append("(").Append(ConnInfo.Dbstruct).Append(")");
+                ConnStat.Text = statusText.ToString();
             }
             else
             {
                 ConnStat.Text = "未连接";
             }
         }
+
+        /// <summary>
+        /// Loads all ComboBox data from text files
+        /// </summary>
         public void GetList()
         {
-            Regex reg = new Regex("\r\n");
-            try
-            {
-                StreamReader classTXT = new StreamReader("Data\\class.txt");
-                string[] EveryLine = reg.Split(classTXT.ReadToEnd());
-                classTXT.Close();
-                ItemClassList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    ItemClassList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader subclassTXT = new StreamReader("Data\\subclass0.txt");
-                string[] EveryLine = reg.Split(subclassTXT.ReadToEnd());
-                subclassTXT.Close();
-                ItemSubClassList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    ItemSubClassList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader socketColorTXT = new StreamReader("Data\\socketColor.txt");
-                string[] EveryLine = reg.Split(socketColorTXT.ReadToEnd());
-                socketColorTXT.Close();
-                SocketColor_1List.Items.Clear();
-                SocketColor_2List.Items.Clear();
-                SocketColor_3List.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    SocketColor_1List.Items.Add(Line);
-                    SocketColor_2List.Items.Add(Line);
-                    SocketColor_3List.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader socketBonusTXT = new StreamReader("Data\\socketBonus.txt");
-                string[] EveryLine = reg.Split(socketBonusTXT.ReadToEnd());
-                socketBonusTXT.Close();
-                SocketBonusList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    SocketBonusList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader QualityTXT = new StreamReader("Data\\Quality.txt");
-                string[] EveryLine = reg.Split(QualityTXT.ReadToEnd());
-                QualityTXT.Close();
-                QualityList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    QualityList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader MapTXT = new StreamReader("Data\\map.txt");
-                string[] EveryLine = reg.Split(MapTXT.ReadToEnd());
-                MapTXT.Close();
-                MapList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    MapList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader AreaTXT = new StreamReader("Data\\area.txt");
-                string[] EveryLine = reg.Split(AreaTXT.ReadToEnd());
-                AreaTXT.Close();
-                AreaList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    AreaList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader AllowableClassTXT = new StreamReader("Data\\AllowableClass.txt");
-                string[] EveryLine = reg.Split(AllowableClassTXT.ReadToEnd());
-                AllowableClassTXT.Close();
-                AllowableClassList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    AllowableClassList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader spellidTXT = new StreamReader("Data\\spellid.txt");
-                string[] EveryLine = reg.Split(spellidTXT.ReadToEnd());
-                spellidTXT.Close();
-                spellid_1List.Items.Clear();
-                spellid_2List.Items.Clear();
-                spellid_3List.Items.Clear();
-                spellid_4List.Items.Clear();
-                spellid_5List.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    spellid_1List.Items.Add(Line);
-                    spellid_2List.Items.Add(Line);
-                    spellid_3List.Items.Add(Line);
-                    spellid_4List.Items.Add(Line);
-                    spellid_5List.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader spelltriggerTXT = new StreamReader("Data\\spelltrigger.txt");
-                string[] EveryLine = reg.Split(spelltriggerTXT.ReadToEnd());
-                spelltriggerTXT.Close();
-                spelltrigger_1List.Items.Clear();
-                spelltrigger_2List.Items.Clear();
-                spelltrigger_3List.Items.Clear();
-                spelltrigger_4List.Items.Clear();
-                spelltrigger_5List.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    spelltrigger_1List.Items.Add(Line);
-                    spelltrigger_2List.Items.Add(Line);
-                    spelltrigger_3List.Items.Add(Line);
-                    spelltrigger_4List.Items.Add(Line);
-                    spelltrigger_5List.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader bondingTXT = new StreamReader("Data\\bonding.txt");
-                string[] EveryLine = reg.Split(bondingTXT.ReadToEnd());
-                bondingTXT.Close();
-                BondingList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    BondingList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
+            // Load single ComboBoxes
+            ComboBoxLoader.LoadComboBoxFromTxt(ItemClassList, "class.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(ItemSubClassList, "subclass0.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(SocketBonusList, "socketBonus.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(QualityList, "Quality.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(MapList, "map.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(AreaList, "area.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(AllowableClassList, "AllowableClass.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(BondingList, "bonding.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(SheathList, "sheath.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(RandomPropertyList, "RandomProperty.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(RandomSuffixList, "RandomSuffix.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(InventoryTypeList, "InventoryType.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(Ammo_TypeList, "ammo_type.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(MaterialList, "Material.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(FlagsList, "Flags.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(AllowableRaceList, "AllowableRace.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(DisplayIDList, "displayid.txt");
 
-            try
-            {
-                StreamReader sheathTXT = new StreamReader("Data\\sheath.txt");
-                string[] EveryLine = reg.Split(sheathTXT.ReadToEnd());
-                sheathTXT.Close();
-                SheathList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    SheathList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader RandomPropertyTXT = new StreamReader("Data\\RandomProperty.txt");
-                string[] EveryLine = reg.Split(RandomPropertyTXT.ReadToEnd());
-                RandomPropertyTXT.Close();
-                RandomPropertyList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    RandomPropertyList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader RandomSuffixTXT = new StreamReader("Data\\RandomSuffix.txt");
-                string[] EveryLine = reg.Split(RandomSuffixTXT.ReadToEnd());
-                RandomSuffixTXT.Close();
-                RandomSuffixList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    RandomSuffixList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader InventoryTypeTXT = new StreamReader("Data\\InventoryType.txt");
-                string[] EveryLine = reg.Split(InventoryTypeTXT.ReadToEnd());
-                InventoryTypeTXT.Close();
-                InventoryTypeList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    InventoryTypeList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader ammo_typeTXT = new StreamReader("Data\\ammo_type.txt");
-                string[] EveryLine = reg.Split(ammo_typeTXT.ReadToEnd());
-                ammo_typeTXT.Close();
-                Ammo_TypeList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    Ammo_TypeList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader MaterialTXT = new StreamReader("Data\\Material.txt");
-                string[] EveryLine = reg.Split(MaterialTXT.ReadToEnd());
-                MaterialTXT.Close();
-                MaterialList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    MaterialList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader FlagsTXT = new StreamReader("Data\\Flags.txt");
-                string[] EveryLine = reg.Split(FlagsTXT.ReadToEnd());
-                FlagsTXT.Close();
-                FlagsList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    FlagsList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader AllowableRaceTXT = new StreamReader("Data\\AllowableRace.txt");
-                string[] EveryLine = reg.Split(AllowableRaceTXT.ReadToEnd());
-                AllowableRaceTXT.Close();
-                AllowableRaceList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    AllowableRaceList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader dmg_typeTXT = new StreamReader("Data\\dmg_type.txt");
-                string[] EveryLine = reg.Split(dmg_typeTXT.ReadToEnd());
-                dmg_typeTXT.Close();
-                dmg_type1List.Items.Clear();
-                dmg_type2List.Items.Clear();
-                dmg_type3List.Items.Clear();
-                dmg_type4List.Items.Clear();
-                dmg_type5List.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    dmg_type1List.Items.Add(Line);
-                    dmg_type2List.Items.Add(Line);
-                    dmg_type3List.Items.Add(Line);
-                    dmg_type4List.Items.Add(Line);
-                    dmg_type5List.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader stat_typeTXT = new StreamReader("Data\\stat_type.txt");
-                string[] EveryLine = reg.Split(stat_typeTXT.ReadToEnd());
-                stat_typeTXT.Close();
-                Stat_Type1List.Items.Clear();
-                Stat_Type2List.Items.Clear();
-                Stat_Type3List.Items.Clear();
-                Stat_Type4List.Items.Clear();
-                Stat_Type5List.Items.Clear();
-                Stat_Type6List.Items.Clear();
-                Stat_Type7List.Items.Clear();
-                Stat_Type8List.Items.Clear();
-                Stat_Type9List.Items.Clear();
-                Stat_Type10List.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    Stat_Type1List.Items.Add(Line);
-                    Stat_Type2List.Items.Add(Line);
-                    Stat_Type3List.Items.Add(Line);
-                    Stat_Type4List.Items.Add(Line);
-                    Stat_Type5List.Items.Add(Line);
-                    Stat_Type6List.Items.Add(Line);
-                    Stat_Type7List.Items.Add(Line);
-                    Stat_Type8List.Items.Add(Line);
-                    Stat_Type9List.Items.Add(Line);
-                    Stat_Type10List.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
-            try
-            {
-                StreamReader displayidTXT = new StreamReader("Data\\displayid.txt");
-                string[] EveryLine = reg.Split(displayidTXT.ReadToEnd());
-                displayidTXT.Close();
-                DisplayIDList.Items.Clear();
-                foreach (string Line in EveryLine)
-                {
-                    DisplayIDList.Items.Add(Line);
-                }
-            }
-            catch (Exception err)
-            {
-                MessageBox.Show(err.Message, "错误");
-            }
+            // Load multiple ComboBoxes from same file
+            ComboBoxLoader.LoadComboBoxFromTxt(new[] { SocketColor_1List, SocketColor_2List, SocketColor_3List }, "socketColor.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(new[] { spellid_1List, spellid_2List, spellid_3List, spellid_4List, spellid_5List }, "spellid.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(new[] { spelltrigger_1List, spelltrigger_2List, spelltrigger_3List, spelltrigger_4List, spelltrigger_5List }, "spelltrigger.txt");
+            ComboBoxLoader.LoadComboBoxFromTxt(new[] { dmg_type1List, dmg_type2List, dmg_type3List, dmg_type4List, dmg_type5List }, "dmg_type.txt");
+            
+            ComboBoxLoader.LoadComboBoxFromTxt(new[] { 
+                Stat_Type1List, Stat_Type2List, Stat_Type3List, Stat_Type4List, Stat_Type5List,
+                Stat_Type6List, Stat_Type7List, Stat_Type8List, Stat_Type9List, Stat_Type10List 
+            }, "stat_type.txt");
         }
 
         private void ItemClssList_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
-                string SubClassNum = GetValue("[0-9]+",ItemClassList.Text);
-                Regex reg = new Regex("\r\n");
-                StreamReader subclassTXT = new StreamReader("Data\\subclass" + SubClassNum + ".txt");
-                string[] EveryLine = reg.Split(subclassTXT.ReadToEnd());
-                subclassTXT.Close();
-                ItemSubClassList.Items.Clear();
-                foreach (string Line in EveryLine)
+                string SubClassNum = GetValue("[0-9]+", ItemClassList.Text);
+                if (!string.IsNullOrEmpty(SubClassNum))
                 {
-                    ItemSubClassList.Items.Add(Line);
+                    ComboBoxLoader.LoadSubClassComboBox(ItemSubClassList, "subclass", int.Parse(SubClassNum));
+                    if (ItemSubClassList.Items.Count > 0)
+                        ItemSubClassList.Text = ItemSubClassList.Items[0].ToString();
                 }
-                ItemSubClassList.Text = ItemSubClassList.Items[0].ToString();
             }
             catch (Exception err)
             {
-                MessageBox.Show(err.Message,"错误");
+                MessageBox.Show(err.Message, "错误");
                 ItemSubClassList.DropDownStyle = ComboBoxStyle.DropDown;
             }
         }
 
-        public string GetValue(string pattern, string TextBox)
+        /// <summary>
+        /// Extracts a value from text using regex pattern matching
+        /// </summary>
+        /// <param name="pattern">Regex pattern to match</param>
+        /// <param name="text">Text to search in</param>
+        /// <returns>Matched value or null if no match</returns>
+        public string GetValue(string pattern, string text)
         {
-            string re = null;
             try
             {
-                Regex TestReg = new Regex(pattern);
-                Match MatchResault = TestReg.Match(TextBox);
-                re = MatchResault.Value;
+                Match match = Regex.Match(text, pattern);
+                return match.Success ? match.Value : null;
             }
             catch
             {
-                re = null;
+                return null;
             }
-            return re;
         }
 
         public string GetAddSql()
